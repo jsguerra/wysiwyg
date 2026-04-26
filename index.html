@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agentic AI — The Next Frontier</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.7;
+      color: #1a1a2e;
+      background: #f0f0f5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #eee;
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+
+    header h1 { font-size: 2.4rem; letter-spacing: -0.5px; }
+    header p  { margin-top: 0.5rem; color: #a0a0c0; font-size: 1.1rem; }
+
+    nav {
+      background: #16213e;
+      padding: 0.75rem 2rem;
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+    }
+
+    nav a {
+      color: #8ecae6;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav a:hover { text-decoration: underline; }
+
+    .page-wrapper {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 2rem;
+    }
+
+    main { min-width: 0; }
+
+    article {
+      background: #fff;
+      border-radius: 8px;
+      padding: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    article h2 {
+      font-size: 1.6rem;
+      margin-bottom: 0.75rem;
+      color: #16213e;
+    }
+
+    section { margin-top: 2rem; }
+
+    section h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+      color: #0f3460;
+    }
+
+    section p { margin-bottom: 1rem; }
+
+    aside {
+      background: #fff;
+      border-left: 4px solid #8ecae6;
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      align-self: start;
+      position: sticky;
+      top: 1rem;
+    }
+
+    aside h2 {
+      font-size: 1.2rem;
+      margin-bottom: 0.75rem;
+      color: #16213e;
+    }
+
+    aside ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    aside li { margin-bottom: 0.4rem; font-size: 0.95rem; }
+
+    aside blockquote {
+      border-left: 3px solid #0f3460;
+      padding-left: 0.75rem;
+      font-style: italic;
+      color: #555;
+      margin-top: 1rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    /* ---------- Edit button ---------- */
+    #edit-btn {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 900;
+      background: #0f3460;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      transition: background 0.2s;
+    }
+
+    #edit-btn:hover { background: #1a5276; }
+
+    /* ---------- Editor panel ---------- */
+    #editor-panel {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.45);
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    #editor-panel.open {
+      display: flex;
+    }
+
+    #editor-container {
+      background: #fff;
+      width: 90%;
+      max-width: 900px;
+      margin: 2rem auto;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    #editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1.25rem;
+      background: #16213e;
+      color: #eee;
+    }
+
+    #editor-header h2 { font-size: 1.1rem; }
+
+    #editor-header .btn-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    #editor-header button {
+      padding: 0.4rem 1rem;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    #save-btn {
+      background: #2ecc71;
+      color: #fff;
+    }
+
+    #save-btn:hover { background: #27ae60; }
+
+    #close-btn {
+      background: #e74c3c;
+      color: #fff;
+    }
+
+    #close-btn:hover { background: #c0392b; }
+
+    /* ---------- Toolbar ---------- */
+    #toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      padding: 0.5rem 1rem;
+      background: #f5f5f5;
+      border-bottom: 1px solid #ddd;
+    }
+
+    #toolbar button {
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 0.35rem 0.65rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      min-width: 2rem;
+      text-align: center;
+    }
+
+    #toolbar button:hover { background: #e8e8e8; }
+
+    #toolbar select {
+      padding: 0.3rem 0.4rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    #toolbar .separator {
+      width: 1px;
+      background: #ccc;
+      margin: 0 0.35rem;
+      align-self: stretch;
+    }
+
+    /* ---------- Editable area ---------- */
+    #editor-area {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+      outline: none;
+      font-family: system-ui, sans-serif;
+      line-height: 1.7;
+      color: #1a1a2e;
+    }
+
+    #editor-area h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    #editor-area h3 { font-size: 1.2rem; margin-bottom: 0.4rem; }
+    #editor-area p  { margin-bottom: 0.75rem; }
+
+    @media (max-width: 768px) {
+      .page-wrapper {
+        grid-template-columns: 1fr;
+      }
+
+      aside { position: static; border-left: none; border-top: 4px solid #8ecae6; }
+
+      #editor-container { width: 98%; margin: 0.5rem auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Agentic AI</h1>
+    <p>Autonomous systems that plan, reason, and act</p>
+  </header>
+
+  <nav aria-label="Primary navigation">
+    <a href="#what-is-agentic-ai">Overview</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#applications">Applications</a>
+    <a href="#challenges">Challenges</a>
+  </nav>
+
+  <div class="page-wrapper">
+    <main>
+      <article>
+        <h2 id="what-is-agentic-ai">What Is Agentic AI?</h2>
+        <p>
+          Agentic AI refers to artificial intelligence systems that can autonomously pursue complex goals
+          with minimal human intervention. Unlike traditional AI models that respond to a single prompt and
+          produce a single output, agentic systems can plan multi-step strategies, use tools, reflect on
+          intermediate results, and adapt their approach on the fly.
+        </p>
+        <p>
+          The term gained mainstream traction as large language models evolved from passive text generators
+          into orchestrators capable of calling APIs, writing and executing code, browsing the web, and
+          collaborating with other AI agents to accomplish tasks.
+        </p>
+
+        <section id="how-it-works">
+          <h3>How Agentic AI Works</h3>
+          <p>
+            At its core, an agentic system follows a loop: <strong>perceive</strong> the current state,
+            <strong>plan</strong> the next actions, <strong>act</strong> by invoking tools or generating
+            outputs, and <strong>reflect</strong> on the results before deciding what to do next. This
+            cycle repeats until the goal is achieved or the agent determines it cannot proceed.
+          </p>
+          <p>
+            Key architectural patterns include ReAct (Reasoning + Acting), plan-and-execute frameworks,
+            and multi-agent collaboration where specialised agents coordinate to tackle different parts
+            of a problem. Memory systems — both short-term (context window) and long-term (vector stores,
+            databases) — allow agents to maintain state across extended interactions.
+          </p>
+        </section>
+
+        <section id="applications">
+          <h3>Real-World Applications</h3>
+          <p>
+            <strong>Software engineering:</strong> Agentic coding assistants can read a codebase, plan
+            changes across multiple files, run tests, and iterate until the build passes — dramatically
+            accelerating development workflows.
+          </p>
+          <p>
+            <strong>Research and analysis:</strong> Agents can search the web, read papers, synthesise
+            findings, and produce structured reports, compressing hours of manual research into minutes.
+          </p>
+          <p>
+            <strong>Customer operations:</strong> Multi-agent systems can handle customer inquiries
+            end-to-end — looking up account information, processing refunds, escalating edge cases —
+            without a human in the loop for routine requests.
+          </p>
+          <p>
+            <strong>Data pipelines:</strong> Agents can ingest messy data, decide on cleaning strategies,
+            transform schemas, and load results into target systems, adapting when they encounter
+            unexpected formats.
+          </p>
+        </section>
+
+        <section id="challenges">
+          <h3>Challenges and Considerations</h3>
+          <p>
+            <strong>Reliability:</strong> Autonomous agents can compound errors across steps. A wrong
+            decision early in a chain can cascade, making robust error handling and human-in-the-loop
+            checkpoints essential for high-stakes tasks.
+          </p>
+          <p>
+            <strong>Safety and alignment:</strong> Granting an AI the ability to take real-world actions
+            raises the stakes significantly. Guardrails, sandboxing, and permission models are critical
+            to ensuring agents act within intended boundaries.
+          </p>
+          <p>
+            <strong>Cost and latency:</strong> Multi-step reasoning with tool use can consume far more
+            compute than a single inference call. Optimising the balance between agent autonomy and
+            efficiency remains an active area of research.
+          </p>
+          <p>
+            <strong>Evaluation:</strong> Measuring the quality of agentic systems is harder than
+            benchmarking a simple model. Success depends on end-to-end task completion, not just the
+            quality of any individual output.
+          </p>
+        </section>
+      </article>
+    </main>
+
+    <aside>
+      <h2>Key Concepts</h2>
+      <ul>
+        <li>Autonomous goal pursuit</li>
+        <li>Tool use and API integration</li>
+        <li>Multi-step planning</li>
+        <li>Self-reflection and correction</li>
+        <li>Multi-agent collaboration</li>
+        <li>Long-term memory</li>
+      </ul>
+
+      <h2>Quick Stats</h2>
+      <p><strong id="reading-time">—</strong> min read</p>
+      <p>4 sections &middot; <span id="word-count">—</span> words</p>
+
+      <blockquote>
+        "The most profound shift isn't AI that answers — it's AI that acts."
+      </blockquote>
+    </aside>
+  </div>
+
+  <!-- Edit button -->
+  <button id="edit-btn" aria-label="Edit page content">&#9998; Edit</button>
+
+  <!-- WYSIWYG Editor Panel -->
+  <div id="editor-panel" role="dialog" aria-label="Content editor">
+    <div id="editor-container">
+      <div id="editor-header">
+        <h2>WYSIWYG Editor</h2>
+        <div class="btn-group">
+          <button id="save-btn">Save</button>
+          <button id="close-btn">Close</button>
+        </div>
+      </div>
+
+      <div id="toolbar">
+        <select id="block-type" title="Block type">
+          <option value="p">Paragraph</option>
+          <option value="H2">Heading 2</option>
+          <option value="H3">Heading 3</option>
+          <option value="blockquote">Blockquote</option>
+        </select>
+        <span class="separator"></span>
+        <button data-cmd="bold" title="Bold"><strong>B</strong></button>
+        <button data-cmd="italic" title="Italic"><em>I</em></button>
+        <button data-cmd="underline" title="Underline"><u>U</u></button>
+        <button data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+        <span class="separator"></span>
+        <button data-cmd="insertUnorderedList" title="Bullet list">&#8226; List</button>
+        <button data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+        <span class="separator"></span>
+        <button data-cmd="createLink" title="Insert link">&#128279; Link</button>
+        <button data-cmd="unlink" title="Remove link">Unlink</button>
+        <span class="separator"></span>
+        <button data-cmd="undo" title="Undo">&#8617;</button>
+        <button data-cmd="redo" title="Redo">&#8618;</button>
+        <button data-cmd="removeFormat" title="Clear formatting">Clear</button>
+      </div>
+
+      <div id="editor-area" contenteditable="true"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Agentic AI Overview. Built with semantic HTML.</p>
+  </footer>
+
+  <script>
+    (function () {
+      /* ---------- Stats helper ---------- */
+      function updateStats() {
+        const articleText = document.querySelector('article').textContent;
+        const words = articleText.trim().split(/\s+/).length;
+        const readingTime = Math.max(1, Math.round(words / 200));
+        document.getElementById('word-count').textContent = words;
+        document.getElementById('reading-time').textContent = readingTime;
+      }
+      updateStats();
+
+      /* ---------- DOM refs ---------- */
+      const editBtn      = document.getElementById('edit-btn');
+      const editorPanel   = document.getElementById('editor-panel');
+      const editorArea    = document.getElementById('editor-area');
+      const saveBtn       = document.getElementById('save-btn');
+      const closeBtn      = document.getElementById('close-btn');
+      const blockSelect   = document.getElementById('block-type');
+      const article       = document.querySelector('article');
+
+      /* ---------- Open editor ---------- */
+      editBtn.addEventListener('click', function () {
+        editorArea.innerHTML = article.innerHTML;
+        editorPanel.classList.add('open');
+        editBtn.style.display = 'none';
+        editorArea.focus();
+      });
+
+      /* ---------- Toolbar commands ---------- */
+      document.getElementById('toolbar').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-cmd]');
+        if (!btn) return;
+        const cmd = btn.dataset.cmd;
+
+        if (cmd === 'createLink') {
+          const url = prompt('Enter URL:');
+          if (url) document.execCommand('createLink', false, url);
+        } else {
+          document.execCommand(cmd, false, null);
+        }
+        editorArea.focus();
+      });
+
+      /* ---------- Block type selector ---------- */
+      blockSelect.addEventListener('change', function () {
+        document.execCommand('formatBlock', false, this.value);
+        editorArea.focus();
+      });
+
+      /* ---------- Live preview: sync edits to page ---------- */
+      editorArea.addEventListener('input', function () {
+        article.innerHTML = editorArea.innerHTML;
+        updateStats();
+      });
+
+      /* ---------- Save & download ---------- */
+      saveBtn.addEventListener('click', function () {
+        // Apply edits to the article
+        article.innerHTML = editorArea.innerHTML;
+        updateStats();
+
+        // Reset editor UI state before serializing
+        editorArea.innerHTML = '';
+        editorPanel.classList.remove('open');
+        editBtn.style.display = '';
+
+        // Reset the stat placeholders so they recompute on next load
+        document.getElementById('word-count').textContent = '\u2014';
+        document.getElementById('reading-time').textContent = '\u2014';
+
+        // Serialize the full document
+        var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+        // Restore live stats
+        updateStats();
+
+        // Trigger download
+        var blob = new Blob([html], { type: 'text/html' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'index.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      /* ---------- Close (discard) ---------- */
+      let snapshotBeforeEdit = '';
+      const origOpen = editBtn.onclick;
+      editBtn.addEventListener('click', function () {
+        snapshotBeforeEdit = article.innerHTML;
+      });
+
+      closeBtn.addEventListener('click', function () {
+        const discard = confirm('Close without saving? Unsaved changes will be lost.');
+        if (!discard) return;
+        article.innerHTML = snapshotBeforeEdit;
+        updateStats();
+        editorPanel.classList.remove('open');
+        editBtn.style.display = '';
+      });
+
+      /* ---------- Close on backdrop click ---------- */
+      editorPanel.addEventListener('click', function (e) {
+        if (e.target === editorPanel) {
+          closeBtn.click();
+        }
+      });
+
+      /* ---------- Esc key closes editor ---------- */
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && editorPanel.classList.contains('open')) {
+          closeBtn.click();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
